@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>北京时间 · π 口令</title>
+<style>
+  :root {
+    --bg: #05060f;
+    --fg: #f3f7ff;
+    --muted: rgba(224, 235, 255, .68);
+    --accent: #9adcff;
+    --gold: #ffe2a0;
+    --line: rgba(255, 255, 255, .14);
+    --ease: cubic-bezier(.32, .72, 0, 1);
+    --ease-soft: cubic-bezier(.45, .05, .55, .95);
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+    overflow-x: hidden;
+    color: var(--fg);
+    background: radial-gradient(120% 90% at 50% 0%, #0d1430 0%, #070a18 45%, var(--bg) 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 流光背景：缓慢漂移的彩色光晕 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(36% 40% at 18% 22%, rgba(56, 170, 248, .55), transparent 70%),
+      radial-gradient(32% 38% at 82% 16%, rgba(168, 100, 250, .48), transparent 70%),
+      radial-gradient(38% 42% at 76% 82%, rgba(244, 114, 170, .38), transparent 70%),
+      radial-gradient(34% 38% at 16% 80%, rgba(52, 211, 153, .32), transparent 70%);
+    filter: blur(70px) saturate(150%);
+    animation: aurora 26s var(--ease-soft) infinite alternate;
+    will-change: transform;
+  }
+  /* 细颗粒，增加玻璃背后的质感 */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .035;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+  @keyframes aurora {
+    0%   { transform: translate3d(-2%, -1%, 0) scale(1) rotate(0deg); }
+    50%  { transform: translate3d(2%, 2%, 0) scale(1.06) rotate(3deg); }
+    100% { transform: translate3d(-1%, 3%, 0) scale(1.03) rotate(-3deg); }
+  }
+
+  ::selection { background: rgba(140, 200, 255, .35); color: #fff; }
+
+  /* 液态玻璃主面板 */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(620px, 100%);
+    padding: 34px 34px 26px;
+    border-radius: 42px;
+    border: 1px solid rgba(255, 255, 255, .17);
+    background:
+      radial-gradient(60% 40% at 20% 0%, rgba(125, 211, 252, .20), transparent 70%),
+      radial-gradient(50% 35% at 85% 5%, rgba(200, 170, 255, .16), transparent 70%),
+      linear-gradient(155deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, .055) 34%, rgba(255, 255, 255, .025) 58%, rgba(255, 255, 255, .085) 100%);
+    -webkit-backdrop-filter: blur(44px) saturate(185%);
+    backdrop-filter: blur(44px) saturate(185%);
+    box-shadow:
+      0 50px 100px -30px rgba(0, 0, 0, .8),
+      0 18px 40px -18px rgba(3, 8, 26, .6),
+      0 0 90px -30px rgba(110, 170, 255, .45),
+      0 0 130px -50px rgba(190, 120, 255, .35),
+      inset 0 1px 0 rgba(255, 255, 255, .55),
+      inset 0 -1px 0 rgba(255, 255, 255, .08),
+      inset 0 0 60px rgba(255, 255, 255, .03);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .card > * { position: relative; z-index: 1; }
+  /* 顶部高光细线 */
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85) 25%, rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, .85) 75%, transparent);
+    opacity: .85;
+  }
+  /* 缓慢扫过的光泽 */
+  .card::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -40%;
+    left: -75%;
+    width: 55%;
+    height: 180%;
+    pointer-events: none;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .10) 40%, rgba(255, 255, 255, .30) 50%, rgba(255, 255, 255, .10) 60%, rgba(255, 255, 255, 0) 100%);
+    transform: translateX(-30%) rotate(16deg);
+    filter: blur(3px);
+    animation: sheen 11s var(--ease-soft) infinite;
+  }
+  @keyframes sheen {
+    0%, 58% { transform: translateX(-30%) rotate(16deg); opacity: 0; }
+    64%     { opacity: .9; }
+    86%     { opacity: .75; }
+    100%    { transform: translateX(460%) rotate(16deg); opacity: 0; }
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 17.5px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    color: #f7faff;
+    text-shadow: 0 1px 12px rgba(255, 255, 255, .15);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    color: #dff2ff;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 18px -12px rgba(0, 0, 0, .7);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    white-space: nowrap;
+  }
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #8ee7ff;
+    box-shadow: 0 0 10px rgba(142, 231, 255, .9), 0 0 0 3px rgba(142, 231, 255, .12);
+    animation: pulse 3.2s var(--ease-soft) infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: .55; transform: scale(.85); }
+    50%      { opacity: 1; transform: scale(1.1); }
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .3em;
+    color: rgba(224, 236, 255, .64);
+    text-transform: uppercase;
+  }
+
+  /* 时钟玻璃内胆 */
+  .clock-wrap {
+    text-align: center;
+    padding: 22px 16px 24px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .035) 55%, rgba(255, 255, 255, .02) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .35),
+      inset 0 -18px 30px -20px rgba(120, 170, 255, .25),
+      0 16px 40px -28px rgba(0, 0, 0, .9);
+  }
+  .clock {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #clock {
+    font-size: clamp(60px, 16vw, 96px);
+    font-weight: 700;
+    line-height: .95;
+    letter-spacing: .01em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    color: #f6f9ff;
+    text-shadow: 0 2px 24px rgba(140, 190, 255, .25);
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    #clock {
+      background: linear-gradient(180deg, #ffffff 0%, #e6f0ff 48%, #a9c9ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 6px 20px rgba(120, 175, 255, .30));
+    }
+  }
+  #sec {
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: rgba(214, 230, 255, .66);
+    font-variant-numeric: tabular-nums;
+  }
+  #date {
+    margin-top: 12px;
+    font-size: 12.5px;
+    letter-spacing: .08em;
+    color: rgba(214, 230, 255, .6);
+  }
+
+  /* 口令区：金色光晕 + 轻微悬浮 */
+  .pwd-wrap {
+    padding: 28px 8px 10px;
+    text-align: center;
+  }
+  .pwd-wrap::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: 72%;
+    height: 120%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 206, 120, .20), rgba(255, 170, 90, .06) 45%, transparent 72%);
+    filter: blur(26px);
+  }
+  .pwd {
+    margin: 12px 0 16px;
+    font-size: clamp(42px, 11vw, 62px);
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: var(--gold);
+    font-family: "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    text-shadow: 0 0 34px rgba(255, 206, 120, .35), 0 2px 0 rgba(0, 0, 0, .15);
+    word-break: break-all;
+    animation: bob 6.5s var(--ease-soft) infinite alternate;
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .pwd {
+      background: linear-gradient(180deg, #fff8e3 0%, #ffe3a6 45%, #ffc978 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 4px 22px rgba(255, 190, 100, .35));
+    }
+  }
+  @keyframes bob {
+    from { transform: translate3d(0, 2px, 0); }
+    to   { transform: translate3d(0, -4px, 0); }
+  }
+
+  .copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 11px 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .07) 100%);
+    color: #f3f8ff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow:
+      0 12px 26px -12px rgba(0, 0, 0, .75),
+      inset 0 1px 0 rgba(255, 255, 255, .55),
+      inset 0 -1px 0 rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: transform .5s var(--ease), box-shadow .5s var(--ease), background .5s var(--ease), border-color .5s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .copy::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent);
+    opacity: .8;
+  }
+  .copy::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -80%;
+    width: 50%;
+    height: 220%;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35) 50%, transparent);
+    transform: rotate(16deg);
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .copy:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, .42);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .10) 100%);
+    box-shadow:
+      0 18px 34px -14px rgba(0, 0, 0, .8),
+      0 0 26px -6px rgba(140, 200, 255, .45),
+      inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  .copy:hover::after { opacity: 1; animation: btnSheen 1.4s var(--ease-soft); }
+  @keyframes btnSheen {
+    from { transform: rotate(16deg) translateX(0); }
+    to   { transform: rotate(16deg) translateX(420%); }
+  }
+  .copy:active { transform: translateY(0) scale(.97); transition-duration: .12s; }
+  .copy:focus-visible { outline: 2px solid rgba(154, 220, 255, .9); outline-offset: 4px; }
+
+  /* 推导过程：小玻璃瓦片 */
+  .detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 22px 0 4px;
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, .11);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .025) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 24px -18px rgba(0, 0, 0, .9);
+    transition: transform .5s var(--ease), background .5s var(--ease), border-color .5s var(--ease);
+  }
+  .item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, .2);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .04) 100%);
+  }
+  .item span {
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    color: rgba(214, 230, 255, .66);
+  }
+  .item b {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f5f9ff;
+    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .selftest {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, .10);
+  }
+  .selftest ul {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+  }
+  .selftest li {
+    font-size: 12.5px;
+    color: rgba(214, 230, 255, .68);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .06);
+    background: rgba(255, 255, 255, .035);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+    transition: background .4s var(--ease), border-color .4s var(--ease);
+  }
+  .selftest li:hover {
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .12);
+  }
+  .selftest code {
+    color: #f2f8ff;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .07);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Consolas, monospace;
+    font-size: 12px;
+  }
+  .selftest .ok { color: #7df0b4; text-shadow: 0 0 12px rgba(125, 240, 180, .35); }
+  .selftest .bad { color: #ff9b9b; }
+
+  /* 不支持背景模糊时的兜底 */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card { background-color: rgba(12, 18, 40, .82); }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 18px 14px; }
+    .card { padding: 26px 18px 20px; border-radius: 34px; }
+    .head { margin-bottom: 20px; }
+    .head h1 { font-size: 16px; }
+    .badge { font-size: 10.5px; padding: 5px 10px; }
+    .clock-wrap { padding: 18px 10px 20px; border-radius: 24px; }
+    .detail { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+    .item { padding: 10px 12px; border-radius: 16px; }
+    .selftest li { padding: 7px 10px; }
+  }
+  @media (max-width: 380px) {
+    .head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before, .card::after, .pwd, .badge::before { animation: none !important; }
+    .copy, .item, .selftest li { transition: none; }
+    .copy:hover, .item:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="head">
+    <h1>北京时间 · π 口令</h1>
+    <span class="badge">Asia/Shanghai · UTC+8</span>
+  </div>
+
+  <section class="clock-wrap">
+    <div class="label">当前北京时间</div>
+    <div class="clock"><span id="clock">--:--</span><span id="sec">:--</span></div>
+    <div id="date">—</div>
+  </section>
+
+  <section class="pwd-wrap">
+    <div class="label">生成口令</div>
+    <div id="pwd" class="pwd">yyh@----</div>
+    <button id="copy" class="copy" type="button">复制口令</button>
+  </section>
+
+  <section class="detail">
+    <div class="item"><span>HH:MM → hhmm</span><b id="v-hhmm">--</b></div>
+    <div class="item"><span>d1 d2 d3 d4</span><b id="v-digits">- - - -</b></div>
+    <div class="item"><span>π 取位索引</span><b id="v-idx">-, -, -, -</b></div>
+    <div class="item"><span>π 取到数字</span><b id="v-picked">- - - -</b></div>
+    <div class="item"><span>整体 +1</span><b id="v-plus">---- + 1 = ----</b></div>
+  </section>
+
+  <section class="selftest">
+    <div class="label">示例自检</div>
+    <ul id="tests"></ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ALGO-START
+  // 圆周率 π 小数点后的数字，索引从 1 开始。算法最大索引为 d4 + 4 = 13，此处预置 100 位留余量。
+  const PI_DIGITS =
+    '1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679';
+
+  // 核心算法：北京时间 HH:MM → 口令 yyh@XXXX
+  function generatePassword(hh, mm) {
+    // 步骤1：去冒号得四位数字，拆成 d1..d4
+    const hhmm = String(hh).padStart(2, '0') + String(mm).padStart(2, '0');
+    const d = hhmm.split('').map(Number);
+
+    // 步骤2：计算 π 取位索引
+    const idx = [d[0] + 1, d[1] + 2, d[2] + 3, d[3] + 4];
+
+    // 步骤3：按索引从 π 小数点后取数字（第 1 位 = PI_DIGITS[0]）
+    const picked = idx.map(function (i) { return PI_DIGITS.charAt(i - 1); });
+
+    // 步骤4：按顺序拼成四位数字串
+    const raw = picked.join('');
+
+    // 步骤5：整体加 1，保持四位，不足左侧补 0（取模 10000 防止越出四位）
+    const next = (parseInt(raw, 10) + 1) % 10000;
+    const four = String(next).padStart(4, '0');
+
+    // 步骤6：输出口令
+    return {
+      hhmm: hhmm,
+      d: d,
+      idx: idx,
+      picked: picked,
+      raw: raw,
+      four: four,
+      password: 'yyh@' + four
+    };
+  }
+  // ALGO-END
+
+  const timeFmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Shanghai',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  });
+
+  const dateFmt = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'long'
+  });
+
+  function beijingTime(date) {
+    const map = {};
+    timeFmt.formatToParts(date).forEach(function (p) { map[p.type] = p.value; });
+    return { hh: map.hour, mm: map.minute, ss: map.second };
+  }
+
+  function beijingDate(date) {
+    const map = {};
+    dateFmt.formatToParts(date).forEach(function (p) { map[p.type] = p.value; });
+    return map.year + '年' + map.month + '月' + map.day + '日 ' + map.weekday;
+  }
+
+  const els = {
+    clock: document.getElementById('clock'),
+    sec: document.getElementById('sec'),
+    date: document.getElementById('date'),
+    pwd: document.getElementById('pwd'),
+    hhmm: document.getElementById('v-hhmm'),
+    digits: document.getElementById('v-digits'),
+    idx: document.getElementById('v-idx'),
+    picked: document.getElementById('v-picked'),
+    plus: document.getElementById('v-plus'),
+    copy: document.getElementById('copy'),
+    tests: document.getElementById('tests')
+  };
+
+  let lastMinuteKey = '';
+
+  function render(date) {
+    const t = beijingTime(date);
+    els.clock.textContent = t.hh + ':' + t.mm;
+    els.sec.textContent = ':' + t.ss;
+    els.date.textContent = beijingDate(date);
+
+    const key = t.hh + t.mm;
+    if (key === lastMinuteKey) return;
+    lastMinuteKey = key;
+
+    const r = generatePassword(t.hh, t.mm);
+    els.pwd.textContent = r.password;
+    els.hhmm.textContent = r.hhmm;
+    els.digits.textContent = r.d.join(' ');
+    els.idx.textContent = r.idx.join(', ');
+    els.picked.textContent = r.picked.join(' ');
+    els.plus.textContent = r.raw + ' + 1 = ' + r.four;
+  }
+
+  els.copy.addEventListener('click', function () {
+    const text = els.pwd.textContent;
+    const done = function () {
+      els.copy.textContent = '已复制 ✓';
+      setTimeout(function () { els.copy.textContent = '复制口令'; }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        fallbackCopy(text);
+        done();
+      });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
+  // 示例自检：四个给定样例
+  const CASES = [
+    ['11', '41', 'yyh@4170'],
+    ['00', '00', 'yyh@1416'],
+    ['11', '19', 'yyh@4158'],
+    ['23', '59', 'yyh@1958']
+  ];
+
+  CASES.forEach(function (c) {
+    const got = generatePassword(c[0], c[1]).password;
+    const ok = got === c[2];
+    const li = document.createElement('li');
+    li.innerHTML =
+      '<code>' + c[0] + ':' + c[1] + '</code> → <code>' + got + '</code>' +
+      '<span class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓ 通过' : '✗ 期望 ' + c[2]) + '</span>';
+    els.tests.appendChild(li);
+  });
+
+  render(new Date());
+  setInterval(function () { render(new Date()); }, 250);
+})();
+</script>
+</body>
+</html>
