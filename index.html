@@ -354,83 +354,6 @@
   .copy:active { transform: translateY(0) scale(.97); transition-duration: .12s; }
   .copy:focus-visible { outline: 2px solid rgba(154, 220, 255, .9); outline-offset: 4px; }
 
-  /* 推导过程：小玻璃瓦片 */
-  .detail {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin: 22px 0 4px;
-  }
-  .item {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 12px 14px;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, .11);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .025) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 24px -18px rgba(0, 0, 0, .9);
-    transition: transform .5s var(--ease), background .5s var(--ease), border-color .5s var(--ease);
-  }
-  .item:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, .2);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .04) 100%);
-  }
-  .item span {
-    font-size: 10.5px;
-    letter-spacing: .1em;
-    color: rgba(214, 230, 255, .66);
-  }
-  .item b {
-    font-size: 15px;
-    font-weight: 600;
-    color: #f5f9ff;
-    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .selftest {
-    margin-top: 22px;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, .10);
-  }
-  .selftest ul {
-    list-style: none;
-    margin: 12px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 7px;
-  }
-  .selftest li {
-    font-size: 12.5px;
-    color: rgba(214, 230, 255, .68);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, .06);
-    background: rgba(255, 255, 255, .035);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
-    transition: background .4s var(--ease), border-color .4s var(--ease);
-  }
-  .selftest li:hover {
-    background: rgba(255, 255, 255, .06);
-    border-color: rgba(255, 255, 255, .12);
-  }
-  .selftest code {
-    color: #f2f8ff;
-    background: rgba(255, 255, 255, .09);
-    border: 1px solid rgba(255, 255, 255, .07);
-    padding: 2px 8px;
-    border-radius: 8px;
-    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Consolas, monospace;
-    font-size: 12px;
-  }
-  .selftest .ok { color: #7df0b4; text-shadow: 0 0 12px rgba(125, 240, 180, .35); }
-  .selftest .bad { color: #ff9b9b; }
 
   /* 不支持背景模糊时的兜底 */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -444,17 +367,14 @@
     .head h1 { font-size: 16px; }
     .badge { font-size: 10.5px; padding: 5px 10px; }
     .clock-wrap { padding: 18px 10px 20px; border-radius: 24px; }
-    .detail { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
-    .item { padding: 10px 12px; border-radius: 16px; }
-    .selftest li { padding: 7px 10px; }
   }
   @media (max-width: 380px) {
     .head { flex-direction: column; align-items: flex-start; gap: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     body::before, .card::after, .pwd, .badge::before { animation: none !important; }
-    .copy, .item, .selftest li { transition: none; }
-    .copy:hover, .item:hover { transform: none; }
+    .copy { transition: none; }
+    .copy:hover { transform: none; }
   }
 </style>
 </head>
@@ -477,18 +397,6 @@
     <button id="copy" class="copy" type="button">复制口令</button>
   </section>
 
-  <section class="detail">
-    <div class="item"><span>HH:MM → hhmm</span><b id="v-hhmm">--</b></div>
-    <div class="item"><span>d1 d2 d3 d4</span><b id="v-digits">- - - -</b></div>
-    <div class="item"><span>π 取位索引</span><b id="v-idx">-, -, -, -</b></div>
-    <div class="item"><span>π 取到数字</span><b id="v-picked">- - - -</b></div>
-    <div class="item"><span>整体 +1</span><b id="v-plus">---- + 1 = ----</b></div>
-  </section>
-
-  <section class="selftest">
-    <div class="label">示例自检</div>
-    <ul id="tests"></ul>
-  </section>
 </main>
 
 <script>
@@ -565,13 +473,7 @@
     sec: document.getElementById('sec'),
     date: document.getElementById('date'),
     pwd: document.getElementById('pwd'),
-    hhmm: document.getElementById('v-hhmm'),
-    digits: document.getElementById('v-digits'),
-    idx: document.getElementById('v-idx'),
-    picked: document.getElementById('v-picked'),
-    plus: document.getElementById('v-plus'),
-    copy: document.getElementById('copy'),
-    tests: document.getElementById('tests')
+    copy: document.getElementById('copy')
   };
 
   let lastMinuteKey = '';
@@ -588,11 +490,6 @@
 
     const r = generatePassword(t.hh, t.mm);
     els.pwd.textContent = r.password;
-    els.hhmm.textContent = r.hhmm;
-    els.digits.textContent = r.d.join(' ');
-    els.idx.textContent = r.idx.join(', ');
-    els.picked.textContent = r.picked.join(' ');
-    els.plus.textContent = r.raw + ' + 1 = ' + r.four;
   }
 
   els.copy.addEventListener('click', function () {
@@ -623,23 +520,6 @@
     ta.remove();
   }
 
-  // 示例自检：四个给定样例
-  const CASES = [
-    ['11', '41', 'yyh@4170'],
-    ['00', '00', 'yyh@1416'],
-    ['11', '19', 'yyh@4158'],
-    ['23', '59', 'yyh@1958']
-  ];
-
-  CASES.forEach(function (c) {
-    const got = generatePassword(c[0], c[1]).password;
-    const ok = got === c[2];
-    const li = document.createElement('li');
-    li.innerHTML =
-      '<code>' + c[0] + ':' + c[1] + '</code> → <code>' + got + '</code>' +
-      '<span class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓ 通过' : '✗ 期望 ' + c[2]) + '</span>';
-    els.tests.appendChild(li);
-  });
 
   render(new Date());
   setInterval(function () { render(new Date()); }, 250);
